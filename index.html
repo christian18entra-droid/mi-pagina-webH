@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Horarios - Tiendas Movistar</title>
+  <style>
+    :root {
+      --movistar-blue: #019DF4;
+      --movistar-blue-dark: #007AB8;
+      --movistar-navy: #0B2739;
+      --movistar-green: #5CB615;
+      --movistar-bg: #F2F5F8;
+      --movistar-white: #FFFFFF;
+      --movistar-border: #DCE4EC;
+      --movistar-text: #263238;
+      --movistar-muted: #607D8B;
+      --danger: #E53935;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--movistar-bg);
+      color: var(--movistar-text);
+      min-height: 100vh;
+    }
+
+    /* Pantalla de inicio de sesión */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--movistar-navy) 0%, #103A54 100%);
+    }
+
+    .login-card {
+      background: var(--movistar-white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      border-top: 6px solid var(--movistar-blue);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .movistar-logo {
+      width: 46px;
+      height: 46px;
+      background-color: var(--movistar-blue);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 26px;
+      color: white;
+      letter-spacing: -2px;
+      box-shadow: 0 3px 8px rgba(1, 157, 244, 0.35);
+    }
+
+    .login-brand h2 {
+      color: var(--movistar-navy);
+      font-size: 1.25rem;
+    }
+
+    .login-brand p {
+      color: var(--movistar-muted);
+      font-size: 0.85rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--movistar-navy);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--movistar-blue);
+      box-shadow: 0 0 0 3px rgba(1, 157, 244, 0.16);
+    }
+
+    .login-error {
+      background: #FDECEA;
+      color: #C62828;
+      border: 1px solid #F5C6CB;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      background-color: var(--movistar-blue);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-login:hover {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .app-shell {
+      display: none;
+    }
+
+    .app-shell.visible {
+      display: block;
+    }
+
+    /* Header estilo Movistar */
+    header {
+      background: linear-gradient(135deg, var(--movistar-navy) 0%, #103A54 100%);
+      color: var(--movistar-white);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 4px solid var(--movistar-blue);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-text p {
+      font-size: 0.85rem;
+      color: #B0C4D4;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #E3F4FE;
+      font-weight: 600;
+    }
+
+    .header-actions button {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .header-actions button:hover {
+      background-color: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+    }
+
+    .header-actions button.btn-excel {
+      background-color: var(--movistar-green);
+      border-color: var(--movistar-green);
+    }
+
+    .header-actions button.btn-excel:hover {
+      background-color: #4EA110;
+      border-color: #4EA110;
+    }
+
+    .header-actions button.btn-pdf {
+      background-color: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+    }
+
+    .header-actions button.btn-pdf:hover {
+      background-color: var(--movistar-blue-dark);
+      border-color: var(--movistar-blue-dark);
+    }
+
+    .header-actions button.btn-logout {
+      background-color: rgba(229, 57, 53, 0.2);
+      border-color: rgba(229, 57, 53, 0.55);
+    }
+
+    .header-actions button.btn-logout:hover {
+      background-color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 1520px;
+      margin: 24px auto;
+      padding: 0 18px;
+    }
+
+    /* Navegación de los 3 puntos (Tiendas) */
+    .store-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      background: var(--movistar-white);
+      border: 2px solid var(--movistar-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(11, 39, 57, 0.04);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--movistar-blue);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+      color: var(--movistar-white);
+      box-shadow: 0 6px 16px rgba(1, 157, 244, 0.3);
+    }
+
+    .tab-info h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .tab-info span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .tab-badge {
+      background: var(--movistar-bg);
+      color: var(--movistar-navy);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: white;
+    }
+
+    /* Panel de control */
+    .toolbar {
+      background: var(--movistar-white);
+      padding: 18px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--movistar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(11, 39, 57, 0.04);
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .store-title-box h3 {
+      color: var(--movistar-navy);
+      font-size: 1.2rem;
+    }
+
+    .store-title-box p {
+      color: var(--movistar-muted);
+      font-size: 0.85rem;
+    }
+
+    .auth-code-banner {
+      background: #F4FAFE;
+      border: 1px solid #C5E6FC;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--movistar-navy);
+    }
+
+    .auth-status.unlocked {
+      color: #2E7D32;
+    }
+
+    .auth-status.locked {
+      color: #C62828;
+    }
+
+    .auth-code-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-code-form input {
+      padding: 8px 12px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      width: 150px;
+      outline: none;
+    }
+
+    .auth-code-form input:focus {
+      border-color: var(--movistar-blue);
+    }
+
+    .btn-code {
+      background-color: var(--movistar-navy);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-code:hover {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .btn-lock {
+      background-color: #ECEFF1;
+      color: var(--movistar-text);
+      border: 1px solid #CFD8DC;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toolbar-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--movistar-border);
+    }
+
+    .week-auto-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--movistar-navy);
+      font-weight: 600;
+    }
+
+    .week-auto-box input[type="date"] {
+      padding: 8px 10px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--movistar-text);
+      outline: none;
+    }
+
+    .btn-week {
+      background-color: var(--movistar-blue);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-week:hover:not(:disabled) {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .btn-today {
+      background-color: #E3F4FE;
+      color: var(--movistar-blue-dark);
+      border: 1px solid #B6E1FC;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .add-person-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .add-person-form input {
+      padding: 10px 14px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      min-width: 200px;
+    }
+
+    .btn-primary {
+      background-color: var(--movistar-green);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #4EA110;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed !important;
+    }
+
+    /* Tabla de horarios */
+    .table-wrapper {
+      background: var(--movistar-white);
+      border-radius: 12px;
+      border: 1px solid var(--movistar-border);
+      overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(11, 39, 57, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1320px;
+    }
+
+    thead th {
+      background-color: var(--movistar-navy);
+      color: white;
+      padding: 12px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 16px;
+      min-width: 185px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    .day-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .day-header input[type="date"] {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .day-header input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    tbody td {
+      padding: 10px 7px;
+      border-bottom: 1px solid var(--movistar-border);
+      border-right: 1px solid var(--movistar-border);
+      vertical-align: middle;
+    }
+
+    tbody td:first-child {
+      background-color: #FAFBFD;
+      padding-left: 16px;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+    }
+
+    .person-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .person-name {
+      font-weight: 700;
+      color: var(--movistar-navy);
+      font-size: 0.92rem;
+    }
+
+    .person-role {
+      font-size: 0.76rem;
+      color: var(--movistar-muted);
+    }
+
+    .btn-delete {
+      margin-top: 4px;
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+    }
+
+    .btn-delete:hover:not(:disabled) {
+      text-decoration: underline;
+    }
+
+    /* Selector de hora en español (fácil de usar) */
+    .shift-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .time-selector-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--movistar-navy);
+    }
+
+    .time-selector-row select {
+      border: 1px solid var(--movistar-border);
+      border-radius: 6px;
+      padding: 4px 3px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--movistar-text);
+      background-color: #F9FBFD;
+      cursor: pointer;
+    }
+
+    .time-selector-row select:focus {
+      border-color: var(--movistar-blue);
+      outline: none;
+    }
+
+    .btn-clear-day {
+      background: none;
+      border: none;
+      color: #78909C;
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn-clear-day:hover:not(:disabled) {
+      color: var(--danger);
+    }
+
+    .day-hours-pill {
+      background: #E3F4FE;
+      color: var(--movistar-blue-dark);
+      font-weight: 700;
+      font-size: 0.76rem;
+      padding: 2px 9px;
+      border-radius: 10px;
+    }
+
+    .day-hours-pill.zero {
+      background: #ECEFF1;
+      color: #90A4AE;
+      font-weight: 500;
+    }
+
+    .person-total {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--movistar-navy);
+      background-color: #F4FAFE;
+    }
+
+    tfoot td {
+      background-color: #E8F6FE;
+      font-weight: 700;
+      color: var(--movistar-navy);
+      padding: 13px 8px;
+      text-align: center;
+      border-top: 2px solid var(--movistar-blue);
+      border-right: 1px solid #CBE7FA;
+      font-size: 0.88rem;
+    }
+
+    tfoot td:first-child {
+      text-align: left;
+      padding-left: 16px;
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background-color: #DDF1FD;
+    }
+
+    tfoot td:last-child {
+      background-color: var(--movistar-blue);
+      color: white;
+      font-size: 0.98rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px;
+      color: var(--movistar-muted);
+    }
+
+    @media (max-width: 768px) {
+      .store-tabs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      @page {
+        size: landscape;
+        margin: 10mm;
+      }
+
+      body {
+        background: #FFFFFF;
+        min-height: auto;
+      }
+
+      header {
+        background: #0B2739 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        box-shadow: none;
+        padding: 12px 18px;
+      }
+
+      .header-actions,
+      .store-tabs,
+      .toolbar,
+      .btn-delete,
+      .btn-clear-day {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 100%;
+        margin: 10px 0 0 0;
+        padding: 0;
+      }
+
+      .table-wrapper {
+        border: 1px solid #B0C4D4;
+        box-shadow: none;
+        overflow: visible;
+      }
+
+      table {
+        min-width: 100%;
+        font-size: 0.78rem;
+      }
+
+      thead th {
+        background-color: #0B2739 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        padding: 8px 4px;
+      }
+
+      thead th:first-child,
+      tbody td:first-child,
+      tfoot td:first-child {
+        position: static;
+      }
+
+      tfoot td {
+        background-color: #E8F6FE !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      tfoot td:last-child {
+        background-color: #019DF4 !important;
+        color: #FFFFFF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .day-header input[type="date"] {
+        border: none;
+        background: transparent;
+        color: #FFFFFF;
+        padding: 0;
+        font-weight: 600;
+      }
+
+      .time-selector-row select {
+        border: none;
+        background: transparent;
+        appearance: none;
+        -webkit-appearance: none;
+        padding: 0;
+        font-weight: 600;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pantalla de acceso bloqueada hasta iniciar sesión -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="movistar-logo">M</div>
+        <div>
+          <h2>Acceso a Horarios</h2>
+          <p>Tiendas Movistar · Control Interno</p>
+        </div>
+      </div>
+
+      <div class="login-error" id="loginError">
+        Usuario o contraseña incorrectos. Verifica tus credenciales.
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUser">Usuario</label>
+          <input type="text" id="loginUser" placeholder="Ej. HUANDOY" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="btn-login">Ingresar al sistema</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Interfaz principal (oculta hasta autenticarse) -->
+  <div class="app-shell" id="appShell">
+    <header>
+      <div class="brand">
+        <div class="movistar-logo">M</div>
+        <div class="brand-text">
+          <h1>Control de Horarios de Tiendas</h1>
+          <p>Gestión semanal de turnos y horas por punto de atención</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="user-pill" id="activeUserBadge">Usuario: -</span>
+        <button class="btn-excel" onclick="exportCurrentStoreToExcel()">Exportar Excel (CSV)</button>
+        <button class="btn-pdf" onclick="printCurrentStorePDF()">Imprimir / PDF</button>
+        <button onclick="resetDemoData()" title="Restaurar datos iniciales">Restaurar ejemplo</button>
+        <button class="btn-logout" onclick="handleLogout()">Cerrar sesión</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Los 3 puntos distintos -->
+      <section class="store-tabs" id="storeTabs">
+        <button class="tab-btn active" data-store="huandoy" onclick="selectStore('huandoy')">
+          <div class="tab-info">
+            <h2>Horario Huandoy</h2>
+            <span>Punto de atención Huandoy · Código B003</span>
+          </div>
+          <span class="tab-badge" id="badge-huandoy">0 pers.</span>
+        </button>
+
+        <button class="tab-btn" data-store="belaunde" onclick="selectStore('belaunde')">
+          <div class="tab-info">
+            <h2>Horario Belaunde</h2>
+            <span>Punto de atención Belaunde · Código B002</span>
+          </div>
+          <span class="tab-badge" id="badge-belaunde">0 pers.</span>
+        </button>
+
+        <button class="tab-btn" data-store="collique" onclick="selectStore('collique')">
+          <div class="tab-info">
+            <h2>Horario Collique</h2>
+            <span>Punto de atención Collique · Código B001</span>
+          </div>
+          <span class="tab-badge" id="badge-collique">0 pers.</span>
+        </button>
+      </section>
+
+      <!-- Panel de control -->
+      <section class="toolbar">
+        <div class="toolbar-top">
+          <div class="store-title-box">
+            <h3 id="currentStoreTitle">Horario Huandoy</h3>
+            <p>Selecciona hora y minutos en español para calcular las horas diarias y semanales automáticamente.</p>
+          </div>
+
+          <form class="add-person-form" onsubmit="addPerson(event)">
+            <input type="text" id="personNameInput" placeholder="Nombre del asesor" required />
+            <input type="text" id="personRoleInput" placeholder="Cargo (ej. Asesor Comercial)" />
+            <button type="submit" class="btn-primary" id="addPersonBtn">+ Agregar asesor</button>
+          </form>
+        </div>
+
+        <!-- Código de autorización por tienda -->
+        <div class="auth-code-banner">
+          <div class="auth-status locked" id="storeAuthStatus">
+            Bloqueado: ingresa el código de autorización de esta tienda para agregar asesores o editar horarios.
+          </div>
+
+          <form class="auth-code-form" onsubmit="unlockCurrentStore(event)">
+            <input type="text" id="storeCodeInput" placeholder="Código tienda" maxlength="10" />
+            <button type="submit" class="btn-code" id="unlockCodeBtn">Validar código</button>
+            <button type="button" class="btn-lock" id="lockCodeBtn" onclick="lockCurrentStore()">Bloquear tienda</button>
+          </form>
+        </div>
+
+        <div class="toolbar-bottom">
+          <div class="week-auto-box">
+            <label for="referenceDateInput">Día de referencia de la semana:</label>
+            <input type="date" id="referenceDateInput" />
+            <button type="button" class="btn-week" id="applyWeekBtn" onclick="applyWeekFromReference()">Autocompletar Lun - Dom</button>
+            <button type="button" class="btn-today" id="todayWeekBtn" onclick="setTodayWeek()">Semana de hoy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabla de lunes a domingo -->
+      <section class="table-wrapper">
+        <table>
+          <thead>
+            <tr id="tableHeaderRow"></tr>
+          </thead>
+          <tbody id="scheduleBody"></tbody>
+          <tfoot>
+            <tr id="tableFooterRow"></tr>
+          </tfoot>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DAYS = [
+      { key: 'lunes', label: 'Lunes' },
+      { key: 'martes', label: 'Martes' },
+      { key: 'miercoles', label: 'Miércoles' },
+      { key: 'jueves', label: 'Jueves' },
+      { key: 'viernes', label: 'Viernes' },
+      { key: 'sabado', label: 'Sábado' },
+      { key: 'domingo', label: 'Domingo' }
+    ];
+
+    const STORE_NAMES = {
+      huandoy: 'Horario Huandoy',
+      belaunde: 'Horario Belaunde',
+      collique: 'Horario Collique'
+    };
+
+    // Códigos de autorización solicitados por tienda
+    const STORE_CODES = {
+      huandoy: 'B003',
+      belaunde: 'B002',
+      collique: 'B001'
+    };
+
+    // Usuarios y contraseñas (mismo usuario y misma contraseña)
+    const CREDENTIALS = {
+      HUANDOY: { pass: 'HUANDOY', allowedStore: 'huandoy' },
+      COLLIQUE: { pass: 'COLLIQUE', allowedStore: 'collique' },
+      BELAUNDE: { pass: 'BELAUNDE', allowedStore: 'belaunde' },
+      ADMIN: { pass: 'ADMIN', allowedStore: 'all' }
+    };
+
+    const STORAGE_KEY = 'movistar_horarios_tiendas_v2';
+    const SESSION_KEY = 'movistar_sesion_activa_v1';
+
+    let currentUser = null;
+    let currentStore = 'huandoy';
+    let unlockedStores = {
+      huandoy: false,
+      belaunde: false,
+      collique: false
+    };
+
+    function formatLocalDate(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const day = String(dateObj.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function parseLocalDate(isoDateStr) {
+      const [year, month, day] = isoDateStr.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function getWeekDatesFromDate(baseDateObj = new Date()) {
+      const dayOfWeek = baseDateObj.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = new Date(
+        baseDateObj.getFullYear(),
+        baseDateObj.getMonth(),
+        baseDateObj.getDate() + diffToMonday
+      );
+
+      const dates = {};
+      DAYS.forEach((d, idx) => {
+        const current = new Date(
+          monday.getFullYear(),
+          monday.getMonth(),
+          monday.getDate() + idx
+        );
+        dates[d.key] = formatLocalDate(current);
+      });
+      return dates;
+    }
+
+    function createEmptySchedule() {
+      const schedule = {};
+      DAYS.forEach(d => {
+        schedule[d.key] = { start: '', end: '' };
+      });
+      return schedule;
+    }
+
+    function getInitialData() {
+      const defaultDates = getWeekDatesFromDate(new Date());
+      return {
+        huandoy: {
+          dates: { ...defaultDates },
+          staff: [
+            {
+              id: 1,
+              name: 'Carlos Mendoza',
+              role: 'Asesor Comercial',
+              shifts: {
+                lunes: { start: '09:00', end: '18:00' },
+                martes: { start: '09:00', end: '18:00' },
+                miercoles: { start: '', end: '' },
+                jueves: { start: '10:00', end: '19:00' },
+                viernes: { start: '10:00', end: '19:00' },
+                sabado: { start: '09:00', end: '18:00' },
+                domingo: { start: '10:00', end: '15:00' }
+              }
+            }
+          ]
+        },
+        belaunde: {
+          dates: { ...defaultDates },
+          staff: [
+            {
+              id: 2,
+              name: 'Lucía Torres',
+              role: 'Supervisora de Tienda',
+              shifts: {
+                lunes: { start: '09:00', end: '18:00' },
+                martes: { start: '09:00', end: '18:00' },
+                miercoles: { start: '09:00', end: '18:00' },
+                jueves: { start: '', end: '' },
+                viernes: { start: '10:00', end: '19:00' },
+                sabado: { start: '09:00', end: '18:00' },
+                domingo: { start: '', end: '' }
+              }
+            }
+          ]
+        },
+        collique: {
+          dates: { ...defaultDates },
+          staff: [
+            {
+              id: 3,
+              name: 'Jorge Quispe',
+              role: 'Atención al Cliente',
+              shifts: {
+                lunes: { start: '10:00', end: '19:00' },
+                martes: { start: '', end: '' },
+                miercoles: { start: '09:00', end: '18:00' },
+                jueves: { start: '09:00', end: '18:00' },
+                viernes: { start: '09:00', end: '18:00' },
+                sabado: { start: '10:00', end: '19:00' },
+                domingo: { start: '10:00', end: '16:00' }
+              }
+            }
+          ]
+        }
+      };
+    }
+
+    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getInitialData();
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      updateBadges();
+    }
+
+    function canEditCurrentStore() {
+      if (!currentUser) return false;
+      if (currentUser === 'ADMIN') return true;
+      return Boolean(unlockedStores[currentStore]);
+    }
+
+    function handleLogin(event) {
+      event.preventDefault();
+      const userVal = document.getElementById('loginUser').value.trim().toUpperCase();
+      const passVal = document.getElementById('loginPass').value.trim().toUpperCase();
+      const errorBox = document.getElementById('loginError');
+
+      const cred = CREDENTIALS[userVal];
+      if (!cred || cred.pass !== passVal || userVal !== passVal) {
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      errorBox.style.display = 'none';
+      currentUser = userVal;
+      sessionStorage.setItem(SESSION_KEY, currentUser);
+
+      if (cred.allowedStore !== 'all') {
+        currentStore = cred.allowedStore;
+      }
+
+      unlockedStores = {
+        huandoy: currentUser === 'ADMIN',
+        belaunde: currentUser === 'ADMIN',
+        collique: currentUser === 'ADMIN'
+      };
+
+      showAppShell();
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      sessionStorage.removeItem(SESSION_KEY);
+      unlockedStores = { huandoy: false, belaunde: false, collique: false };
+      document.getElementById('loginUser').value = '';
+      document.getElementById('loginPass').value = '';
+      document.getElementById('appShell').classList.remove('visible');
+      document.getElementById('loginScreen').style.display = 'flex';
+    }
+
+    function showAppShell() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').classList.add('visible');
+      document.getElementById('activeUserBadge').textContent = `Usuario: ${currentUser}`;
+
+      // Configurar pestañas según el usuario
+      const allowed = CREDENTIALS[currentUser].allowedStore;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const storeKey = btn.dataset.store;
+        if (allowed === 'all' || allowed === storeKey) {
+          btn.style.display = 'flex';
+        } else {
+          btn.style.display = 'none';
+        }
+      });
+
+      selectStore(currentStore);
+    }
+
+    function unlockCurrentStore(event) {
+      event.preventDefault();
+      const codeInput = document.getElementById('storeCodeInput');
+      const enteredCode = codeInput.value.trim().toUpperCase();
+      const expectedCode = STORE_CODES[currentStore];
+
+      if (enteredCode === expectedCode || currentUser === 'ADMIN') {
+        unlockedStores[currentStore] = true;
+        codeInput.value = '';
+        updatePermissionsUI();
+        renderTable();
+      } else {
+        alert(`Código incorrecto para ${STORE_NAMES[currentStore]}.`);
+      }
+    }
+
+    function lockCurrentStore() {
+      if (currentUser === 'ADMIN') return;
+      unlockedStores[currentStore] = false;
+      updatePermissionsUI();
+      renderTable();
+    }
+
+    function updatePermissionsUI() {
+      const editable = canEditCurrentStore();
+      const statusEl = document.getElementById('storeAuthStatus');
+      const codeInput = document.getElementById('storeCodeInput');
+      const unlockBtn = document.getElementById('unlockCodeBtn');
+      const lockBtn = document.getElementById('lockCodeBtn');
+
+      if (currentUser === 'ADMIN') {
+        statusEl.textContent = 'Acceso de Administrador: edición habilitada en todas las tiendas.';
+        statusEl.className = 'auth-status unlocked';
+        codeInput.disabled = true;
+        unlockBtn.disabled = true;
+        lockBtn.disabled = true;
+      } else if (editable) {
+        statusEl.textContent = `Código validado para ${STORE_NAMES[currentStore]}: puedes agregar asesores y editar horarios.`;
+        statusEl.className = 'auth-status unlocked';
+        codeInput.disabled = false;
+        unlockBtn.disabled = false;
+        lockBtn.disabled = false;
+      } else {
+        statusEl.textContent = `Bloqueado: ingresa el código de ${STORE_NAMES[currentStore]} para agregar asesores o modificar horarios.`;
+        statusEl.className = 'auth-status locked';
+        codeInput.disabled = false;
+        unlockBtn.disabled = false;
+        lockBtn.disabled = true;
+      }
+
+      document.getElementById('personNameInput').disabled = !editable;
+      document.getElementById('personRoleInput').disabled = !editable;
+      document.getElementById('addPersonBtn').disabled = !editable;
+      document.getElementById('referenceDateInput').disabled = !editable;
+      document.getElementById('applyWeekBtn').disabled = !editable;
+      document.getElementById('todayWeekBtn').disabled = !editable;
+    }
+
+    function syncReferenceDateInput() {
+      const refInput = document.getElementById('referenceDateInput');
+      const storeMonday = appData[currentStore]?.dates?.lunes;
+      refInput.value = storeMonday || formatLocalDate(new Date());
+    }
+
+    function applyWeekFromReference() {
+      if (!canEditCurrentStore()) return;
+      const refInput = document.getElementById('referenceDateInput');
+      if (!refInput.value) return;
+      const baseDate = parseLocalDate(refInput.value);
+      appData[currentStore].dates = getWeekDatesFromDate(baseDate);
+      saveData();
+      renderTable();
+    }
+
+    function setTodayWeek() {
+      if (!canEditCurrentStore()) return;
+      const todayStr = formatLocalDate(new Date());
+      document.getElementById('referenceDateInput').value = todayStr;
+      appData[currentStore].dates = getWeekDatesFromDate(new Date());
+      saveData();
+      renderTable();
+    }
+
+    function calculateHours(start, end) {
+      if (!start || !end) return 0;
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      const startMinutes = sh * 60 + sm;
+      let endMinutes = eh * 60 + em;
+
+      if (endMinutes < startMinutes) {
+        endMinutes += 24 * 60;
+      }
+
+      const diffHours = (endMinutes - startMinutes) / 60;
+      return Math.round(diffHours * 100) / 100;
+    }
+
+    function formatHours(hours) {
+      if (!hours || hours <= 0) return '0 h';
+      return Number.isInteger(hours) ? `${hours} h` : `${hours.toFixed(1)} h`;
+    }
+
+    function selectStore(storeKey) {
+      const allowed = CREDENTIALS[currentUser]?.allowedStore;
+      if (allowed && allowed !== 'all' && allowed !== storeKey) {
+        return;
+      }
+      currentStore = storeKey;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.store === storeKey);
+      });
+      document.getElementById('currentStoreTitle').textContent = STORE_NAMES[storeKey];
+      syncReferenceDateInput();
+      updatePermissionsUI();
+      renderTable();
+    }
+
+    function updateBadges() {
+      Object.keys(STORE_NAMES).forEach(key => {
+        const count = appData[key].staff.length;
+        document.getElementById(`badge-${key}`).textContent = `${count} ${count === 1 ? 'pers.' : 'pers.'}`;
+      });
+    }
+
+    function updateDate(dayKey, value) {
+      if (!canEditCurrentStore()) return;
+      appData[currentStore].dates[dayKey] = value;
+      if (dayKey === 'lunes' && value) {
+        document.getElementById('referenceDateInput').value = value;
+      }
+      saveData();
+    }
+
+    // Construye un selector de hora en español ("09 h", "10 h", etc.)
+    function buildHourOptions(selectedHour) {
+      let html = `<option value="">-- h</option>`;
+      for (let h = 0; h < 24; h++) {
+        const hh = String(h).padStart(2, '0');
+        const sel = selectedHour === hh ? 'selected' : '';
+        html += `<option value="${hh}" ${sel}>${hh} h</option>`;
+      }
+      return html;
+    }
+
+    // Construye selector de minutos cada 15 min ("00 m", "15 m", "30 m", "45 m")
+    function buildMinuteOptions(selectedMin) {
+      const mins = ['00', '15', '30', '45'];
+      let html = `<option value="">-- m</option>`;
+      mins.forEach(m => {
+        const sel = selectedMin === m ? 'selected' : '';
+        html += `<option value="${m}" ${sel}>${m} m</option>`;
+      });
+      return html;
+    }
+
+    function handleTimePartChange(personId, dayKey, type, part, value) {
+      if (!canEditCurrentStore()) return;
+      const person = appData[currentStore].staff.find(p => p.id === personId);
+      if (!person) return;
+
+      const currentVal = person.shifts[dayKey][type] || ':';
+      let [hh, mm] = currentVal.split(':');
+      hh = hh || '';
+      mm = mm || '';
+
+      if (part === 'hour') hh = value;
+      if (part === 'minute') mm = value;
+
+      // Si se eligió hora pero aún no minuto, asumir "00" para facilitar el llenado
+      if (hh && !mm) mm = '00';
+      // Si se limpian ambos
+      if (!hh && !mm) {
+        person.shifts[dayKey][type] = '';
+      } else if (hh && mm) {
+        person.shifts[dayKey][type] = `${hh}:${mm}`;
+      } else {
+        person.shifts[dayKey][type] = `${hh}:${mm}`;
+      }
+
+      saveData();
+      renderTable();
+    }
+
+    function clearDayShift(personId, dayKey) {
+      if (!canEditCurrentStore()) return;
+      const person = appData[currentStore].staff.find(p => p.id === personId);
+      if (!person) return;
+      person.shifts[dayKey] = { start: '', end: '' };
+      saveData();
+      renderTable();
+    }
+
+    function addPerson(event) {
+      event.preventDefault();
+      if (!canEditCurrentStore()) {
+        alert('Debes ingresar el código válido de esta tienda para agregar asesores.');
+        return;
+      }
+
+      const nameInput = document.getElementById('personNameInput');
+      const roleInput = document.getElementById('personRoleInput');
+
+      const name = nameInput.value.trim();
+      const role = roleInput.value.trim() || 'Asesor Comercial';
+      if (!name) return;
+
+      appData[currentStore].staff.push({
+        id: Date.now(),
+        name,
+        role,
+        shifts: createEmptySchedule()
+      });
+
+      nameInput.value = '';
+      roleInput.value = '';
+      saveData();
+      renderTable();
+    }
+
+    function deletePerson(personId) {
+      if (!canEditCurrentStore()) return;
+      appData[currentStore].staff = appData[currentStore].staff.filter(p => p.id !== personId);
+      saveData();
+      renderTable();
+    }
+
+    function resetDemoData() {
+      if (!canEditCurrentStore()) {
+        alert('Desbloquea la tienda con su código para restaurar datos.');
+        return;
+      }
+      if (confirm('¿Deseas restaurar los datos de ejemplo en las 3 tiendas?')) {
+        appData = getInitialData();
+        saveData();
+        syncReferenceDateInput();
+        renderTable();
+      }
+    }
+
+    function escapeCSVField(value) {
+      const str = String(value ?? '');
+      return `"${str.replace(/"/g, '""')}"`;
+    }
+
+    function exportCurrentStoreToExcel() {
+      const store = appData[currentStore];
+      const storeLabel = STORE_NAMES[currentStore];
+
+      const headers = [
+        'Tienda',
+        'Asesor',
+        'Cargo',
+        ...DAYS.map(d => `${d.label} (${store.dates[d.key] || 'Sin fecha'})`),
+        'Total Semana (h)'
+      ];
+
+      const rows = [headers];
+      const dailyTotals = {
+        lunes: 0, martes: 0, miercoles: 0, jueves: 0, viernes: 0, sabado: 0, domingo: 0
+      };
+      let grandTotalHours = 0;
+
+      store.staff.forEach(person => {
+        let personWeeklyHours = 0;
+        const daySummaries = DAYS.map(d => {
+          const shift = person.shifts[d.key] || { start: '', end: '' };
+          const hrs = calculateHours(shift.start, shift.end);
+          personWeeklyHours += hrs;
+          dailyTotals[d.key] += hrs;
+
+          if (shift.start && shift.end && hrs > 0) {
+            return `${shift.start} a ${shift.end} (${hrs} h)`;
+          }
+          return 'Descanso (0 h)';
+        });
+
+        grandTotalHours += personWeeklyHours;
+        rows.push([
+          storeLabel,
+          person.name,
+          person.role,
+          ...daySummaries,
+          `${personWeeklyHours} h`
+        ]);
+      });
+
+      rows.push([
+        storeLabel,
+        'TOTAL HORAS POR DÍA',
+        '',
+        ...DAYS.map(d => `${dailyTotals[d.key]} h`),
+        `${grandTotalHours} h`
+      ]);
+
+      const csvContent = rows.map(row => row.map(escapeCSVField).join(';')).join('\r\n');
+      const bom = '\uFEFF';
+      const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      const dateStamp = formatLocalDate(new Date());
+      link.href = url;
+      link.download = `${currentStore}_horarios_${dateStamp}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function printCurrentStorePDF() {
+      const originalTitle = document.title;
+      document.title = `${STORE_NAMES[currentStore]} - Movistar`;
+      window.print();
+      document.title = originalTitle;
+    }
+
+    function renderTable() {
+      const store = appData[currentStore];
+      const editable = canEditCurrentStore();
+
+      const headerRow = document.getElementById('tableHeaderRow');
+      headerRow.innerHTML = `
+        <th>Asesor</th>
+        ${DAYS.map(d => `
+          <th>
+            <div class="day-header">
+              <span>${d.label}</span>
+              <input
+                type="date"
+                value="${store.dates[d.key] || ''}"
+                ${editable ? '' : 'disabled'}
+                onchange="updateDate('${d.key}', this.value)"
+                title="Fecha de ${d.label}"
+              />
+            </div>
+          </th>
+        `).join('')}
+        <th>Total Semana</th>
+      `;
+
+      const tbody = document.getElementById('scheduleBody');
+      const dailyTotals = {
+        lunes: 0, martes: 0, miercoles: 0, jueves: 0, viernes: 0, sabado: 0, domingo: 0
+      };
+      let grandTotalHours = 0;
+
+      if (store.staff.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="empty-state">
+              No hay asesores registrados en <strong>${STORE_NAMES[currentStore]}</strong>.
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = store.staff.map(person => {
+          let personWeeklyHours = 0;
+
+          const dayCells = DAYS.map(d => {
+            const shift = person.shifts[d.key] || { start: '', end: '' };
+            const [sHour = '', sMin = ''] = (shift.start || '').split(':');
+            const [eHour = '', eMin = ''] = (shift.end || '').split(':');
+            const hrs = calculateHours(shift.start, shift.end);
+            personWeeklyHours += hrs;
+            dailyTotals[d.key] += hrs;
+
+            return `
+              <td>
+                <div class="shift-box">
+                  <div class="time-selector-row">
+                    <span>Ent:</span>
+                    <select ${editable ? '' : 'disabled'} onchange="handleTimePartChange(${person.id}, '${d.key}', 'start', 'hour', this.value)">
+                      ${buildHourOptions(sHour)}
+                    </select>
+                    <select ${editable ? '' : 'disabled'} onchange="handleTimePartChange(${person.id}, '${d.key}', 'start', 'minute', this.value)">
+                      ${buildMinuteOptions(sMin)}
+                    </select>
+                  </div>
+
+                  <div class="time-selector-row">
+                    <span>Sal:</span>
+                    <select ${editable ? '' : 'disabled'} onchange="handleTimePartChange(${person.id}, '${d.key}', 'end', 'hour', this.value)">
+                      ${buildHourOptions(eHour)}
+                    </select>
+                    <select ${editable ? '' : 'disabled'} onchange="handleTimePartChange(${person.id}, '${d.key}', 'end', 'minute', this.value)">
+                      ${buildMinuteOptions(eMin)}
+                    </select>
+                  </div>
+
+                  <span class="day-hours-pill ${hrs === 0 ? 'zero' : ''}">
+                    ${formatHours(hrs)}
+                  </span>
+
+                  ${editable && (shift.start || shift.end)
+                    ? `<button type="button" class="btn-clear-day" onclick="clearDayShift(${person.id}, '${d.key}')">Limpiar día</button>`
+                    : ''
+                  }
+                </div>
+              </td>
+            `;
+          }).join('');
+
+          grandTotalHours += personWeeklyHours;
+
+          return `
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <span class="person-name">${person.name}</span>
+                  <span class="person-role">${person.role}</span>
+                  ${editable ? `<button type="button" class="btn-delete" onclick="deletePerson(${person.id})">Eliminar</button>` : ''}
+                </div>
+              </td>
+              ${dayCells}
+              <td class="person-total">${formatHours(personWeeklyHours)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const footerRow = document.getElementById('tableFooterRow');
+      footerRow.innerHTML = `
+        <td>Total Horas por Día</td>
+        ${DAYS.map(d => `<td>${formatHours(dailyTotals[d.key])}</td>`).join('')}
+        <td>${formatHours(grandTotalHours)}</td>
+      `;
+    }
+
+    // Restaurar sesión si existe en sessionStorage
+    const savedSession = sessionStorage.getItem(SESSION_KEY);
+    if (savedSession && CREDENTIALS[savedSession]) {
+      currentUser = savedSession;
+      if (CREDENTIALS[currentUser].allowedStore !== 'all') {
+        currentStore = CREDENTIALS[currentUser].allowedStore;
+      }
+      unlockedStores = {
+        huandoy: currentUser === 'ADMIN',
+        belaunde: currentUser === 'ADMIN',
+        collique: currentUser === 'ADMIN'
+      };
+      showAppShell();
+    }
+  </script>
+</body>
+</html>
