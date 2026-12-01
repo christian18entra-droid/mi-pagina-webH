@@ -31,7 +31,6 @@
       min-height: 100vh;
     }
 
-    /* Pantalla de inicio de sesión */
     .login-screen {
       min-height: 100vh;
       display: flex;
@@ -138,6 +137,13 @@
       background-color: var(--movistar-blue-dark);
     }
 
+    .version-tag {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.75rem;
+      color: #90A4AE;
+    }
+
     .app-shell {
       display: none;
     }
@@ -146,7 +152,6 @@
       display: block;
     }
 
-    /* Header estilo Movistar */
     header {
       background: linear-gradient(135deg, var(--movistar-navy) 0%, #103A54 100%);
       color: var(--movistar-white);
@@ -189,6 +194,16 @@
       border-radius: 8px;
       font-size: 0.82rem;
       color: #E3F4FE;
+      font-weight: 600;
+    }
+
+    .cloud-pill {
+      background: rgba(92, 182, 21, 0.22);
+      border: 1px solid rgba(92, 182, 21, 0.5);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #DCEDC8;
       font-weight: 600;
     }
 
@@ -239,14 +254,12 @@
       border-color: var(--danger);
     }
 
-    /* Contenedor principal */
     .container {
       max-width: 1520px;
       margin: 24px auto;
       padding: 0 18px;
     }
 
-    /* Navegación de los 3 puntos (Tiendas) */
     .store-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -305,7 +318,6 @@
       color: white;
     }
 
-    /* Panel de control */
     .toolbar {
       background: var(--movistar-white);
       padding: 18px 22px;
@@ -502,7 +514,6 @@
       cursor: not-allowed !important;
     }
 
-    /* Tabla de horarios */
     .table-wrapper {
       background: var(--movistar-white);
       border-radius: 12px;
@@ -605,7 +616,6 @@
       text-decoration: underline;
     }
 
-    /* Selector de hora en español */
     .shift-box {
       display: flex;
       flex-direction: column;
@@ -718,12 +728,10 @@
         size: landscape;
         margin: 10mm;
       }
-
       body {
         background: #FFFFFF;
         min-height: auto;
       }
-
       header {
         background: #0B2739 !important;
         -webkit-print-color-adjust: exact;
@@ -731,7 +739,6 @@
         box-shadow: none;
         padding: 12px 18px;
       }
-
       .header-actions,
       .store-tabs,
       .toolbar,
@@ -739,24 +746,20 @@
       .btn-clear-day {
         display: none !important;
       }
-
       .container {
         max-width: 100%;
         margin: 10px 0 0 0;
         padding: 0;
       }
-
       .table-wrapper {
         border: 1px solid #B0C4D4;
         box-shadow: none;
         overflow: visible;
       }
-
       table {
         min-width: 100%;
         font-size: 0.78rem;
       }
-
       thead th {
         background-color: #0B2739 !important;
         color: #FFFFFF !important;
@@ -764,26 +767,22 @@
         print-color-adjust: exact;
         padding: 8px 4px;
       }
-
       thead th:first-child,
       tbody td:first-child,
       tfoot td:first-child {
         position: static;
       }
-
       tfoot td {
         background-color: #E8F6FE !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-
       tfoot td:last-child {
         background-color: #019DF4 !important;
         color: #FFFFFF !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
-
       .day-header input[type="date"] {
         border: none;
         background: transparent;
@@ -791,7 +790,6 @@
         padding: 0;
         font-weight: 600;
       }
-
       .time-selector-row select {
         border: none;
         background: transparent;
@@ -805,7 +803,6 @@
 </head>
 <body>
 
-  <!-- Pantalla de acceso bloqueada hasta iniciar sesión -->
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-brand">
@@ -820,23 +817,21 @@
         Usuario o contraseña incorrectos. Verifica tus credenciales.
       </div>
 
-      <form onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label for="loginUser">Usuario</label>
-          <input type="text" id="loginUser" placeholder="Ej. HUANDOY" autocomplete="username" required />
-        </div>
+      <div class="form-group">
+        <label for="loginUser">Usuario</label>
+        <input type="text" id="loginUser" placeholder="Ej. HUANDOY o ADMIN" autocomplete="username" />
+      </div>
 
-        <div class="form-group">
-          <label for="loginPass">Contraseña</label>
-          <input type="password" id="loginPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
-        </div>
+      <div class="form-group">
+        <label for="loginPass">Contraseña</label>
+        <input type="password" id="loginPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+      </div>
 
-        <button type="submit" class="btn-login">Ingresar al sistema</button>
-      </form>
+      <button type="button" class="btn-login" onclick="handleLogin()">Ingresar al sistema</button>
+      <div class="version-tag">Sistema listo · v5</div>
     </div>
   </section>
 
-  <!-- Interfaz principal (oculta hasta autenticarse) -->
   <div class="app-shell" id="appShell">
     <header>
       <div class="brand">
@@ -847,6 +842,7 @@
         </div>
       </div>
       <div class="header-actions">
+        <span class="cloud-pill" id="cloudStatusBadge">Nube: Conectando...</span>
         <span class="user-pill" id="activeUserBadge">Usuario: -</span>
         <button class="btn-excel" onclick="exportCurrentStoreToExcel()">Exportar Excel (CSV)</button>
         <button class="btn-pdf" onclick="printCurrentStorePDF()">Imprimir / PDF</button>
@@ -856,7 +852,6 @@
     </header>
 
     <main class="container">
-      <!-- Los 3 puntos distintos -->
       <section class="store-tabs" id="storeTabs">
         <button class="tab-btn active" data-store="huandoy" onclick="selectStore('huandoy')">
           <div class="tab-info">
@@ -883,7 +878,6 @@
         </button>
       </section>
 
-      <!-- Panel de control -->
       <section class="toolbar">
         <div class="toolbar-top">
           <div class="store-title-box">
@@ -898,7 +892,6 @@
           </form>
         </div>
 
-        <!-- Código de autorización por tienda -->
         <div class="auth-code-banner">
           <div class="auth-status locked" id="storeAuthStatus">
             Bloqueado: ingresa el código de autorización de esta tienda para agregar asesores o editar horarios.
@@ -921,7 +914,6 @@
         </div>
       </section>
 
-      <!-- Tabla de lunes a domingo -->
       <section class="table-wrapper">
         <table>
           <thead>
@@ -936,24 +928,7 @@
     </main>
   </div>
 
-  <!-- Conexión a Firebase Firestore -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyBvcVws1WdbPNF1HXe4Z4LIk8cNhiz-55M",
-      authDomain: "mvstar-cb1e7.firebaseapp.com",
-      projectId: "mvstar-cb1e7",
-      storageBucket: "mvstar-cb1e7.firebasestorage.app",
-      messagingSenderId: "799612333563",
-      appId: "1:799612333563:web:41619185cb0e69fb082f5e",
-      measurementId: "G-MMBYP47QN6"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
+  <script>
     const DAYS = [
       { key: 'lunes', label: 'Lunes' },
       { key: 'martes', label: 'Martes' },
@@ -988,11 +963,7 @@
 
     let currentUser = null;
     let currentStore = 'huandoy';
-    let unlockedStores = {
-      huandoy: false,
-      belaunde: false,
-      collique: false
-    };
+    let unlockedStores = { huandoy: false, belaunde: false, collique: false };
 
     function formatLocalDate(dateObj) {
       const year = dateObj.getFullYear();
@@ -1100,47 +1071,11 @@
 
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getInitialData();
 
-    // Sincronización con Firebase Firestore
-    async function loadFromCloud() {
-      try {
-        const querySnapshot = await getDocs(collection(db, "horarios_tiendas"));
-        if (!querySnapshot.empty) {
-          querySnapshot.forEach((docSnap) => {
-            const storeKey = docSnap.id;
-            if (appData[storeKey]) {
-              appData[storeKey] = docSnap.data();
-            }
-          });
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        } else {
-          await saveAllStoresToCloud();
-        }
-      } catch (err) {
-        console.error("Error al leer de Firestore:", err);
-      }
-    }
-
-    async function saveStoreToCloud(storeKey) {
-      try {
-        await setDoc(doc(db, "horarios_tiendas", storeKey), appData[storeKey]);
-      } catch (err) {
-        console.error(`Error guardando ${storeKey} en Firestore:`, err);
-      }
-    }
-
-    async function saveAllStoresToCloud() {
-      for (const storeKey of Object.keys(STORE_NAMES)) {
-        await saveStoreToCloud(storeKey);
-      }
-    }
-
     function saveData(saveAll = false) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       updateBadges();
-      if (saveAll) {
-        saveAllStoresToCloud();
-      } else {
-        saveStoreToCloud(currentStore);
+      if (window.cloudSyncSave) {
+        window.cloudSyncSave(saveAll ? null : currentStore);
       }
     }
 
@@ -1150,12 +1085,10 @@
       return Boolean(unlockedStores[currentStore]);
     }
 
-    async function handleLogin(event) {
-      event.preventDefault();
+    function handleLogin() {
       const userVal = document.getElementById('loginUser').value.trim().toUpperCase();
       const passVal = document.getElementById('loginPass').value.trim().toUpperCase();
       const errorBox = document.getElementById('loginError');
-      const loginBtn = event.target.querySelector('button[type="submit"]');
 
       const cred = CREDENTIALS[userVal];
       if (!cred || cred.pass !== passVal || userVal !== passVal) {
@@ -1164,9 +1097,6 @@
       }
 
       errorBox.style.display = 'none';
-      loginBtn.disabled = true;
-      loginBtn.textContent = 'Sincronizando horarios...';
-
       currentUser = userVal;
       sessionStorage.setItem(SESSION_KEY, currentUser);
 
@@ -1180,12 +1110,15 @@
         collique: currentUser === 'ADMIN'
       };
 
-      await loadFromCloud();
-
-      loginBtn.disabled = false;
-      loginBtn.textContent = 'Ingresar al sistema';
       showAppShell();
+      if (window.cloudSyncLoad) {
+        window.cloudSyncLoad();
+      }
     }
+
+    document.getElementById('loginPass').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') handleLogin();
+    });
 
     function handleLogout() {
       currentUser = null;
@@ -1305,11 +1238,9 @@
       const [eh, em] = end.split(':').map(Number);
       const startMinutes = sh * 60 + sm;
       let endMinutes = eh * 60 + em;
-
       if (endMinutes < startMinutes) {
         endMinutes += 24 * 60;
       }
-
       const diffHours = (endMinutes - startMinutes) / 60;
       return Math.round(diffHours * 100) / 100;
     }
@@ -1319,7 +1250,7 @@
       return Number.isInteger(hours) ? `${hours} h` : `${hours.toFixed(1)} h`;
     }
 
-    async function selectStore(storeKey) {
+    function selectStore(storeKey) {
       const allowed = CREDENTIALS[currentUser]?.allowedStore;
       if (allowed && allowed !== 'all' && allowed !== storeKey) {
         return;
@@ -1329,12 +1260,12 @@
         btn.classList.toggle('active', btn.dataset.store === storeKey);
       });
       document.getElementById('currentStoreTitle').textContent = STORE_NAMES[storeKey];
-
-      await loadFromCloud();
-      updateBadges();
       syncReferenceDateInput();
       updatePermissionsUI();
       renderTable();
+      if (window.cloudSyncLoad) {
+        window.cloudSyncLoad();
+      }
     }
 
     function updateBadges() {
@@ -1643,40 +1574,79 @@
       `;
     }
 
-    // Exponer las funciones al HTML
-    window.handleLogin = handleLogin;
-    window.handleLogout = handleLogout;
-    window.selectStore = selectStore;
-    window.unlockCurrentStore = unlockCurrentStore;
-    window.lockCurrentStore = lockCurrentStore;
-    window.applyWeekFromReference = applyWeekFromReference;
-    window.setTodayWeek = setTodayWeek;
-    window.addPerson = addPerson;
-    window.deletePerson = deletePerson;
-    window.resetDemoData = resetDemoData;
-    window.exportCurrentStoreToExcel = exportCurrentStoreToExcel;
-    window.printCurrentStorePDF = printCurrentStorePDF;
-    window.updateDate = updateDate;
-    window.handleTimePartChange = handleTimePartChange;
-    window.clearDayShift = clearDayShift;
-
-    // Restaurar sesión y sincronizar al cargar
-    (async function initSession() {
-      const savedSession = sessionStorage.getItem(SESSION_KEY);
-      if (savedSession && CREDENTIALS[savedSession]) {
-        currentUser = savedSession;
-        if (CREDENTIALS[currentUser].allowedStore !== 'all') {
-          currentStore = CREDENTIALS[currentUser].allowedStore;
-        }
-        unlockedStores = {
-          huandoy: currentUser === 'ADMIN',
-          belaunde: currentUser === 'ADMIN',
-          collique: currentUser === 'ADMIN'
-        };
-        await loadFromCloud();
-        showAppShell();
+    const savedSession = sessionStorage.getItem(SESSION_KEY);
+    if (savedSession && CREDENTIALS[savedSession]) {
+      currentUser = savedSession;
+      if (CREDENTIALS[currentUser].allowedStore !== 'all') {
+        currentStore = CREDENTIALS[currentUser].allowedStore;
       }
-    })();
+      unlockedStores = {
+        huandoy: currentUser === 'ADMIN',
+        belaunde: currentUser === 'ADMIN',
+        collique: currentUser === 'ADMIN'
+      };
+      showAppShell();
+    }
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const badge = document.getElementById('cloudStatusBadge');
+    try {
+      const firebaseConfig = {
+        apiKey: "AIzaSyBvcVws1WdbPNF1HXe4Z4LIk8cNhiz-55M",
+        authDomain: "mvstar-cb1e7.firebaseapp.com",
+        projectId: "mvstar-cb1e7",
+        storageBucket: "mvstar-cb1e7.firebasestorage.app",
+        messagingSenderId: "799612333563",
+        appId: "1:799612333563:web:41619185cb0e69fb082f5e",
+        measurementId: "G-MMBYP47QN6"
+      };
+      const fbApp = initializeApp(firebaseConfig);
+      const db = getFirestore(fbApp);
+
+      window.cloudSyncLoad = async function() {
+        try {
+          badge.textContent = 'Nube: Cargando...';
+          const snap = await getDocs(collection(db, "horarios_tiendas"));
+          if (!snap.empty) {
+            snap.forEach(d => { if (appData[d.id]) appData[d.id] = d.data(); });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            updateBadges();
+            syncReferenceDateInput();
+            renderTable();
+          } else {
+            await window.cloudSyncSave(null);
+          }
+          badge.textContent = 'Nube: Sincronizado ✓';
+        } catch (err) {
+          console.error(err);
+          badge.textContent = 'Nube: Revisar reglas Firebase';
+        }
+      };
+
+      window.cloudSyncSave = async function(singleStoreKey) {
+        try {
+          badge.textContent = 'Nube: Guardando...';
+          const keys = singleStoreKey ? [singleStoreKey] : Object.keys(STORE_NAMES);
+          for (const k of keys) {
+            await setDoc(doc(db, "horarios_tiendas", k), appData[k]);
+          }
+          badge.textContent = 'Nube: Sincronizado ✓';
+        } catch (err) {
+          console.error(err);
+          badge.textContent = 'Nube: Error al guardar';
+        }
+      };
+
+      if (currentUser) {
+        window.cloudSyncLoad();
+      }
+    } catch (e) {
+      badge.textContent = 'Nube: Sin conexión';
+    }
   </script>
 </body>
 </html>
