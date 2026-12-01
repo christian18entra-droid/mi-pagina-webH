@@ -605,7 +605,7 @@
       text-decoration: underline;
     }
 
-    /* Selector de hora en español (fácil de usar) */
+    /* Selector de hora en español */
     .shift-box {
       display: flex;
       flex-direction: column;
@@ -936,7 +936,24 @@
     </main>
   </div>
 
-  <script>
+  <!-- Conexión a Firebase Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBvcVws1WdbPNF1HXe4Z4LIk8cNhiz-55M",
+      authDomain: "mvstar-cb1e7.firebaseapp.com",
+      projectId: "mvstar-cb1e7",
+      storageBucket: "mvstar-cb1e7.firebasestorage.app",
+      messagingSenderId: "799612333563",
+      appId: "1:799612333563:web:41619185cb0e69fb082f5e",
+      measurementId: "G-MMBYP47QN6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
     const DAYS = [
       { key: 'lunes', label: 'Lunes' },
       { key: 'martes', label: 'Martes' },
@@ -953,14 +970,12 @@
       collique: 'Horario Collique'
     };
 
-    // Códigos de autorización solicitados por tienda
     const STORE_CODES = {
       huandoy: 'B003',
       belaunde: 'B002',
       collique: 'B001'
     };
 
-    // Usuarios y contraseñas (mismo usuario y misma contraseña)
     const CREDENTIALS = {
       HUANDOY: { pass: 'HUANDOY', allowedStore: 'huandoy' },
       COLLIQUE: { pass: 'COLLIQUE', allowedStore: 'collique' },
@@ -1085,9 +1100,48 @@
 
     let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getInitialData();
 
-    function saveData() {
+    // Sincronización con Firebase Firestore
+    async function loadFromCloud() {
+      try {
+        const querySnapshot = await getDocs(collection(db, "horarios_tiendas"));
+        if (!querySnapshot.empty) {
+          querySnapshot.forEach((docSnap) => {
+            const storeKey = docSnap.id;
+            if (appData[storeKey]) {
+              appData[storeKey] = docSnap.data();
+            }
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } else {
+          await saveAllStoresToCloud();
+        }
+      } catch (err) {
+        console.error("Error al leer de Firestore:", err);
+      }
+    }
+
+    async function saveStoreToCloud(storeKey) {
+      try {
+        await setDoc(doc(db, "horarios_tiendas", storeKey), appData[storeKey]);
+      } catch (err) {
+        console.error(`Error guardando ${storeKey} en Firestore:`, err);
+      }
+    }
+
+    async function saveAllStoresToCloud() {
+      for (const storeKey of Object.keys(STORE_NAMES)) {
+        await saveStoreToCloud(storeKey);
+      }
+    }
+
+    function saveData(saveAll = false) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       updateBadges();
+      if (saveAll) {
+        saveAllStoresToCloud();
+      } else {
+        saveStoreToCloud(currentStore);
+      }
     }
 
     function canEditCurrentStore() {
@@ -1096,11 +1150,12 @@
       return Boolean(unlockedStores[currentStore]);
     }
 
-    function handleLogin(event) {
+    async function handleLogin(event) {
       event.preventDefault();
       const userVal = document.getElementById('loginUser').value.trim().toUpperCase();
       const passVal = document.getElementById('loginPass').value.trim().toUpperCase();
       const errorBox = document.getElementById('loginError');
+      const loginBtn = event.target.querySelector('button[type="submit"]');
 
       const cred = CREDENTIALS[userVal];
       if (!cred || cred.pass !== passVal || userVal !== passVal) {
@@ -1109,6 +1164,9 @@
       }
 
       errorBox.style.display = 'none';
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Sincronizando horarios...';
+
       currentUser = userVal;
       sessionStorage.setItem(SESSION_KEY, currentUser);
 
@@ -1122,6 +1180,10 @@
         collique: currentUser === 'ADMIN'
       };
 
+      await loadFromCloud();
+
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Ingresar al sistema';
       showAppShell();
     }
 
@@ -1140,7 +1202,6 @@
       document.getElementById('appShell').classList.add('visible');
       document.getElementById('activeUserBadge').textContent = `Usuario: ${currentUser}`;
 
-      // Configurar pestañas según el usuario
       const allowed = CREDENTIALS[currentUser].allowedStore;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         const storeKey = btn.dataset.store;
@@ -1151,6 +1212,7 @@
         }
       });
 
+      updateBadges();
       selectStore(currentStore);
     }
 
@@ -1257,7 +1319,7 @@
       return Number.isInteger(hours) ? `${hours} h` : `${hours.toFixed(1)} h`;
     }
 
-    function selectStore(storeKey) {
+    async function selectStore(storeKey) {
       const allowed = CREDENTIALS[currentUser]?.allowedStore;
       if (allowed && allowed !== 'all' && allowed !== storeKey) {
         return;
@@ -1267,6 +1329,9 @@
         btn.classList.toggle('active', btn.dataset.store === storeKey);
       });
       document.getElementById('currentStoreTitle').textContent = STORE_NAMES[storeKey];
+
+      await loadFromCloud();
+      updateBadges();
       syncReferenceDateInput();
       updatePermissionsUI();
       renderTable();
@@ -1275,7 +1340,7 @@
     function updateBadges() {
       Object.keys(STORE_NAMES).forEach(key => {
         const count = appData[key].staff.length;
-        document.getElementById(`badge-${key}`).textContent = `${count} ${count === 1 ? 'pers.' : 'pers.'}`;
+        document.getElementById(`badge-${key}`).textContent = `${count} pers.`;
       });
     }
 
@@ -1288,7 +1353,6 @@
       saveData();
     }
 
-    // Construye un selector de hora en español ("09 h", "10 h", etc.)
     function buildHourOptions(selectedHour) {
       let html = `<option value="">-- h</option>`;
       for (let h = 0; h < 24; h++) {
@@ -1299,7 +1363,6 @@
       return html;
     }
 
-    // Construye selector de minutos cada 15 min ("00 m", "15 m", "30 m", "45 m")
     function buildMinuteOptions(selectedMin) {
       const mins = ['00', '15', '30', '45'];
       let html = `<option value="">-- m</option>`;
@@ -1323,13 +1386,9 @@
       if (part === 'hour') hh = value;
       if (part === 'minute') mm = value;
 
-      // Si se eligió hora pero aún no minuto, asumir "00" para facilitar el llenado
       if (hh && !mm) mm = '00';
-      // Si se limpian ambos
       if (!hh && !mm) {
         person.shifts[dayKey][type] = '';
-      } else if (hh && mm) {
-        person.shifts[dayKey][type] = `${hh}:${mm}`;
       } else {
         person.shifts[dayKey][type] = `${hh}:${mm}`;
       }
@@ -1388,7 +1447,7 @@
       }
       if (confirm('¿Deseas restaurar los datos de ejemplo en las 3 tiendas?')) {
         appData = getInitialData();
-        saveData();
+        saveData(true);
         syncReferenceDateInput();
         renderTable();
       }
@@ -1449,8 +1508,9 @@
         `${grandTotalHours} h`
       ]);
 
-      const csvContent = rows.map(row => row.map(escapeCSVField).join(';')).join('\r\n');
-      const bom = '\uFEFF';
+      const csvContent = rows.map(row => row.map(escapeCSVField).join(';')).join('
+');
+      const bom = '﻿';
       const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
 
@@ -1583,20 +1643,40 @@
       `;
     }
 
-    // Restaurar sesión si existe en sessionStorage
-    const savedSession = sessionStorage.getItem(SESSION_KEY);
-    if (savedSession && CREDENTIALS[savedSession]) {
-      currentUser = savedSession;
-      if (CREDENTIALS[currentUser].allowedStore !== 'all') {
-        currentStore = CREDENTIALS[currentUser].allowedStore;
+    // Exponer las funciones al HTML
+    window.handleLogin = handleLogin;
+    window.handleLogout = handleLogout;
+    window.selectStore = selectStore;
+    window.unlockCurrentStore = unlockCurrentStore;
+    window.lockCurrentStore = lockCurrentStore;
+    window.applyWeekFromReference = applyWeekFromReference;
+    window.setTodayWeek = setTodayWeek;
+    window.addPerson = addPerson;
+    window.deletePerson = deletePerson;
+    window.resetDemoData = resetDemoData;
+    window.exportCurrentStoreToExcel = exportCurrentStoreToExcel;
+    window.printCurrentStorePDF = printCurrentStorePDF;
+    window.updateDate = updateDate;
+    window.handleTimePartChange = handleTimePartChange;
+    window.clearDayShift = clearDayShift;
+
+    // Restaurar sesión y sincronizar al cargar
+    (async function initSession() {
+      const savedSession = sessionStorage.getItem(SESSION_KEY);
+      if (savedSession && CREDENTIALS[savedSession]) {
+        currentUser = savedSession;
+        if (CREDENTIALS[currentUser].allowedStore !== 'all') {
+          currentStore = CREDENTIALS[currentUser].allowedStore;
+        }
+        unlockedStores = {
+          huandoy: currentUser === 'ADMIN',
+          belaunde: currentUser === 'ADMIN',
+          collique: currentUser === 'ADMIN'
+        };
+        await loadFromCloud();
+        showAppShell();
       }
-      unlockedStores = {
-        huandoy: currentUser === 'ADMIN',
-        belaunde: currentUser === 'ADMIN',
-        collique: currentUser === 'ADMIN'
-      };
-      showAppShell();
-    }
+    })();
   </script>
 </body>
 </html>
