@@ -545,6 +545,557 @@
       position: sticky;
       left: 0;
       z-index: 2;
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gestión de Horarios - Tiendas Movistar</title>
+  <style>
+    :root {
+      --movistar-blue: #019DF4;
+      --movistar-blue-dark: #007AB8;
+      --movistar-navy: #0B2739;
+      --movistar-green: #5CB615;
+      --movistar-bg: #F2F5F8;
+      --movistar-white: #FFFFFF;
+      --movistar-border: #DCE4EC;
+      --movistar-text: #263238;
+      --movistar-muted: #607D8B;
+      --danger: #E53935;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--movistar-bg);
+      color: var(--movistar-text);
+      min-height: 100vh;
+    }
+
+    /* Pantalla de inicio de sesión */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, var(--movistar-navy) 0%, #103A54 100%);
+    }
+
+    .login-card {
+      background: var(--movistar-white);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+      border-top: 6px solid var(--movistar-blue);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .movistar-logo {
+      width: 46px;
+      height: 46px;
+      background-color: var(--movistar-blue);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 26px;
+      color: white;
+      letter-spacing: -2px;
+      box-shadow: 0 3px 8px rgba(1, 157, 244, 0.35);
+    }
+
+    .login-brand h2 {
+      color: var(--movistar-navy);
+      font-size: 1.25rem;
+    }
+
+    .login-brand p {
+      color: var(--movistar-muted);
+      font-size: 0.85rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--movistar-navy);
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--movistar-blue);
+      box-shadow: 0 0 0 3px rgba(1, 157, 244, 0.16);
+    }
+
+    .login-error {
+      background: #FDECEA;
+      color: #C62828;
+      border: 1px solid #F5C6CB;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .btn-login {
+      width: 100%;
+      background-color: var(--movistar-blue);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-login:hover {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .app-shell {
+      display: none;
+    }
+
+    .app-shell.visible {
+      display: block;
+    }
+
+    /* Header estilo Movistar */
+    header {
+      background: linear-gradient(135deg, var(--movistar-navy) 0%, #103A54 100%);
+      color: var(--movistar-white);
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 4px solid var(--movistar-blue);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .brand-text p {
+      font-size: 0.85rem;
+      color: #B0C4D4;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-pill {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      color: #E3F4FE;
+      font-weight: 600;
+    }
+
+    .cloud-pill {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #E3F4FE;
+      font-weight: 600;
+    }
+
+    .cloud-pill.error {
+      background: rgba(229, 57, 53, 0.28);
+      border: 1px solid rgba(229, 57, 53, 0.7);
+      color: #FFCDD2;
+    }
+
+    .header-actions button {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .header-actions button:hover {
+      background-color: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+    }
+
+    .header-actions button.btn-excel {
+      background-color: var(--movistar-green);
+      border-color: var(--movistar-green);
+    }
+
+    .header-actions button.btn-excel:hover {
+      background-color: #4EA110;
+      border-color: #4EA110;
+    }
+
+    .header-actions button.btn-pdf {
+      background-color: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+    }
+
+    .header-actions button.btn-pdf:hover {
+      background-color: var(--movistar-blue-dark);
+      border-color: var(--movistar-blue-dark);
+    }
+
+    .header-actions button.btn-logout {
+      background-color: rgba(229, 57, 53, 0.2);
+      border-color: rgba(229, 57, 53, 0.55);
+    }
+
+    .header-actions button.btn-logout:hover {
+      background-color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    /* Contenedor principal */
+    .container {
+      max-width: 1520px;
+      margin: 24px auto;
+      padding: 0 18px;
+    }
+
+    /* Navegación de los 3 puntos (Tiendas) */
+    .store-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .tab-btn {
+      background: var(--movistar-white);
+      border: 2px solid var(--movistar-border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(11, 39, 57, 0.04);
+    }
+
+    .tab-btn:hover {
+      border-color: var(--movistar-blue);
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: var(--movistar-blue);
+      border-color: var(--movistar-blue);
+      color: var(--movistar-white);
+      box-shadow: 0 6px 16px rgba(1, 157, 244, 0.3);
+    }
+
+    .tab-info h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .tab-info span {
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .tab-badge {
+      background: var(--movistar-bg);
+      color: var(--movistar-navy);
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+    }
+
+    .tab-btn.active .tab-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: white;
+    }
+
+    /* Panel de control */
+    .toolbar {
+      background: var(--movistar-white);
+      padding: 18px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--movistar-border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(11, 39, 57, 0.04);
+    }
+
+    .toolbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .store-title-box h3 {
+      color: var(--movistar-navy);
+      font-size: 1.2rem;
+    }
+
+    .store-title-box p {
+      color: var(--movistar-muted);
+      font-size: 0.85rem;
+    }
+
+    .auth-code-banner {
+      background: #F4FAFE;
+      border: 1px solid #C5E6FC;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auth-status {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--movistar-navy);
+    }
+
+    .auth-status.unlocked {
+      color: #2E7D32;
+    }
+
+    .auth-status.locked {
+      color: #C62828;
+    }
+
+    .auth-code-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auth-code-form input {
+      padding: 8px 12px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      width: 150px;
+      outline: none;
+    }
+
+    .auth-code-form input:focus {
+      border-color: var(--movistar-blue);
+    }
+
+    .btn-code {
+      background-color: var(--movistar-navy);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-code:hover {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .btn-lock {
+      background-color: #ECEFF1;
+      color: var(--movistar-text);
+      border: 1px solid #CFD8DC;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toolbar-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--movistar-border);
+    }
+
+    .week-auto-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--movistar-navy);
+      font-weight: 600;
+    }
+
+    .week-auto-box input[type="date"] {
+      padding: 8px 10px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--movistar-text);
+      outline: none;
+    }
+
+    .btn-week {
+      background-color: var(--movistar-blue);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-week:hover:not(:disabled) {
+      background-color: var(--movistar-blue-dark);
+    }
+
+    .btn-today {
+      background-color: #E3F4FE;
+      color: var(--movistar-blue-dark);
+      border: 1px solid #B6E1FC;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .add-person-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .add-person-form input {
+      padding: 10px 14px;
+      border: 1px solid var(--movistar-border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      min-width: 200px;
+    }
+
+    .btn-primary {
+      background-color: var(--movistar-green);
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #4EA110;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed !important;
+    }
+
+    /* Tabla de horarios */
+    .table-wrapper {
+      background: var(--movistar-white);
+      border-radius: 12px;
+      border: 1px solid var(--movistar-border);
+      overflow-x: auto;
+      box-shadow: 0 4px 12px rgba(11, 39, 57, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1320px;
+    }
+
+    thead th {
+      background-color: var(--movistar-navy);
+      color: white;
+      padding: 12px 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    thead th:first-child {
+      text-align: left;
+      padding-left: 16px;
+      min-width: 185px;
+      position: sticky;
+      left: 0;
+      z-index: 2;
     }
 
     .day-header {
@@ -616,6 +1167,7 @@
       text-decoration: underline;
     }
 
+    /* Selector de hora en español (fácil de usar) */
     .shift-box {
       display: flex;
       flex-direction: column;
@@ -728,10 +1280,12 @@
         size: landscape;
         margin: 10mm;
       }
+
       body {
         background: #FFFFFF;
         min-height: auto;
       }
+
       header {
         background: #0B2739 !important;
         -webkit-print-color-adjust: exact;
@@ -739,6 +1293,7 @@
         box-shadow: none;
         padding: 12px 18px;
       }
+
       .header-actions,
       .store-tabs,
       .toolbar,
@@ -746,20 +1301,24 @@
       .btn-clear-day {
         display: none !important;
       }
+
       .container {
         max-width: 100%;
         margin: 10px 0 0 0;
         padding: 0;
       }
+
       .table-wrapper {
         border: 1px solid #B0C4D4;
         box-shadow: none;
         overflow: visible;
       }
+
       table {
         min-width: 100%;
         font-size: 0.78rem;
       }
+
       thead th {
         background-color: #0B2739 !important;
         color: #FFFFFF !important;
@@ -767,22 +1326,26 @@
         print-color-adjust: exact;
         padding: 8px 4px;
       }
+
       thead th:first-child,
       tbody td:first-child,
       tfoot td:first-child {
         position: static;
       }
+
       tfoot td {
         background-color: #E8F6FE !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+
       tfoot td:last-child {
         background-color: #019DF4 !important;
         color: #FFFFFF !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
+
       .day-header input[type="date"] {
         border: none;
         background: transparent;
@@ -790,6 +1353,7 @@
         padding: 0;
         font-weight: 600;
       }
+
       .time-selector-row select {
         border: none;
         background: transparent;
@@ -803,6 +1367,7 @@
 </head>
 <body>
 
+  <!-- Pantalla de acceso bloqueada hasta iniciar sesión -->
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-brand">
@@ -817,21 +1382,23 @@
         Usuario o contraseña incorrectos. Verifica tus credenciales.
       </div>
 
-      <div class="form-group">
-        <label for="loginUser">Usuario</label>
-        <input type="text" id="loginUser" placeholder="Ej. HUANDOY o ADMIN" autocomplete="username" />
-      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUser">Usuario</label>
+          <input type="text" id="loginUser" placeholder="Ej. HUANDOY" autocomplete="username" required />
+        </div>
 
-      <div class="form-group">
-        <label for="loginPass">Contraseña</label>
-        <input type="password" id="loginPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" />
-      </div>
+        <div class="form-group">
+          <label for="loginPass">Contraseña</label>
+          <input type="password" id="loginPass" placeholder="Ingresa tu contraseña" autocomplete="current-password" required />
+        </div>
 
-      <button type="button" class="btn-login" onclick="handleLogin()">Ingresar al sistema</button>
-      <div class="version-tag">Sistema listo · v5</div>
+        <button type="submit" class="btn-login">Ingresar al sistema</button>
+      </form>
     </div>
   </section>
 
+  <!-- Interfaz principal (oculta hasta autenticarse) -->
   <div class="app-shell" id="appShell">
     <header>
       <div class="brand">
@@ -842,16 +1409,16 @@
         </div>
       </div>
       <div class="header-actions">
-        <span class="cloud-pill" id="cloudStatusBadge">Nube: Conectando...</span>
         <span class="user-pill" id="activeUserBadge">Usuario: -</span>
+        <span class="cloud-pill" id="cloudStatusBadge">Nube: Conectado</span>
         <button class="btn-excel" onclick="exportCurrentStoreToExcel()">Exportar Excel (CSV)</button>
         <button class="btn-pdf" onclick="printCurrentStorePDF()">Imprimir / PDF</button>
-        <button onclick="resetDemoData()" title="Restaurar datos iniciales">Restaurar ejemplo</button>
         <button class="btn-logout" onclick="handleLogout()">Cerrar sesión</button>
       </div>
     </header>
 
     <main class="container">
+      <!-- Los 3 puntos distintos -->
       <section class="store-tabs" id="storeTabs">
         <button class="tab-btn active" data-store="huandoy" onclick="selectStore('huandoy')">
           <div class="tab-info">
@@ -878,6 +1445,7 @@
         </button>
       </section>
 
+      <!-- Panel de control -->
       <section class="toolbar">
         <div class="toolbar-top">
           <div class="store-title-box">
@@ -892,6 +1460,7 @@
           </form>
         </div>
 
+        <!-- Código de autorización por tienda -->
         <div class="auth-code-banner">
           <div class="auth-status locked" id="storeAuthStatus">
             Bloqueado: ingresa el código de autorización de esta tienda para agregar asesores o editar horarios.
@@ -914,6 +1483,7 @@
         </div>
       </section>
 
+      <!-- Tabla de lunes a domingo -->
       <section class="table-wrapper">
         <table>
           <thead>
@@ -928,7 +1498,23 @@
     </main>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBvcVws1WdbPNF1HXe4Z4LIk8cNhiz-55M",
+      authDomain: "mvstar-cb1e7.firebaseapp.com",
+      projectId: "mvstar-cb1e7",
+      storageBucket: "mvstar-cb1e7.firebasestorage.app",
+      messagingSenderId: "799612333563",
+      appId: "1:799612333563:web:41619185cb0e69fb082f5e"
+    };
+
+    const firebaseApp = initializeApp(firebaseConfig);
+    const db = getFirestore(firebaseApp);
+    const cloudDocRef = doc(db, "movistar_horarios", "tiendas");
+
     const DAYS = [
       { key: 'lunes', label: 'Lunes' },
       { key: 'martes', label: 'Martes' },
@@ -945,12 +1531,14 @@
       collique: 'Horario Collique'
     };
 
+    // Códigos de autorización solicitados por tienda
     const STORE_CODES = {
       huandoy: 'B003',
       belaunde: 'B002',
       collique: 'B001'
     };
 
+    // Usuarios y contraseñas (mismo usuario y misma contraseña)
     const CREDENTIALS = {
       HUANDOY: { pass: 'HUANDOY', allowedStore: 'huandoy' },
       COLLIQUE: { pass: 'COLLIQUE', allowedStore: 'collique' },
@@ -958,12 +1546,15 @@
       ADMIN: { pass: 'ADMIN', allowedStore: 'all' }
     };
 
-    const STORAGE_KEY = 'movistar_horarios_tiendas_v2';
     const SESSION_KEY = 'movistar_sesion_activa_v1';
 
     let currentUser = null;
     let currentStore = 'huandoy';
-    let unlockedStores = { huandoy: false, belaunde: false, collique: false };
+    let unlockedStores = {
+      huandoy: false,
+      belaunde: false,
+      collique: false
+    };
 
     function formatLocalDate(dateObj) {
       const year = dateObj.getFullYear();
@@ -1069,13 +1660,71 @@
       };
     }
 
-    let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || getInitialData();
+    function setCloudStatus(text, isError = false) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.classList.toggle('error', isError);
+    }
 
-    function saveData(saveAll = false) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    function describeFirestoreError(err, actionLabel) {
+      const code = err?.code || 'unknown-error';
+      const msg = err?.message || 'Error desconocido';
+      console.error(`[Firestore ${actionLabel}] Código: ${code} | Mensaje: ${msg}`, err);
+      setCloudStatus(`Nube: Error (${code})`, true);
+    }
+
+    let appData = getInitialData();
+
+    function saveData() {
       updateBadges();
-      if (window.cloudSyncSave) {
-        window.cloudSyncSave(saveAll ? null : currentStore);
+      setCloudStatus('Nube: Guardando...');
+      setDoc(cloudDocRef, appData)
+        .then(() => {
+          setCloudStatus('Nube: Sincronizado');
+        })
+        .catch((err) => {
+          describeFirestoreError(err, 'setDoc');
+        });
+    }
+
+    async function loadFromCloud() {
+      setCloudStatus('Nube: Cargando...');
+      try {
+        const snap = await getDoc(cloudDocRef);
+        if (snap.exists()) {
+          const cloudData = snap.data();
+          const fallback = getInitialData();
+          appData = {
+            huandoy: {
+              dates: { ...fallback.huandoy.dates, ...(cloudData.huandoy?.dates || {}) },
+              staff: Array.isArray(cloudData.huandoy?.staff) ? cloudData.huandoy.staff : fallback.huandoy.staff
+            },
+            belaunde: {
+              dates: { ...fallback.belaunde.dates, ...(cloudData.belaunde?.dates || {}) },
+              staff: Array.isArray(cloudData.belaunde?.staff) ? cloudData.belaunde.staff : fallback.belaunde.staff
+            },
+            collique: {
+              dates: { ...fallback.collique.dates, ...(cloudData.collique?.dates || {}) },
+              staff: Array.isArray(cloudData.collique?.staff) ? cloudData.collique.staff : fallback.collique.staff
+            }
+          };
+          updateBadges();
+          syncReferenceDateInput();
+          renderTable();
+          setCloudStatus('Nube: Sincronizado');
+        } else {
+          await setDoc(cloudDocRef, appData);
+          updateBadges();
+          syncReferenceDateInput();
+          renderTable();
+          setCloudStatus('Nube: Creado y sincronizado');
+        }
+      } catch (err) {
+        describeFirestoreError(err, 'getDoc');
+        updateBadges();
+        syncReferenceDateInput();
+        renderTable();
       }
     }
 
@@ -1085,7 +1734,8 @@
       return Boolean(unlockedStores[currentStore]);
     }
 
-    function handleLogin() {
+    function handleLogin(event) {
+      event.preventDefault();
       const userVal = document.getElementById('loginUser').value.trim().toUpperCase();
       const passVal = document.getElementById('loginPass').value.trim().toUpperCase();
       const errorBox = document.getElementById('loginError');
@@ -1111,14 +1761,8 @@
       };
 
       showAppShell();
-      if (window.cloudSyncLoad) {
-        window.cloudSyncLoad();
-      }
+      loadFromCloud();
     }
-
-    document.getElementById('loginPass').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') handleLogin();
-    });
 
     function handleLogout() {
       currentUser = null;
@@ -1145,7 +1789,6 @@
         }
       });
 
-      updateBadges();
       selectStore(currentStore);
     }
 
@@ -1238,9 +1881,11 @@
       const [eh, em] = end.split(':').map(Number);
       const startMinutes = sh * 60 + sm;
       let endMinutes = eh * 60 + em;
+
       if (endMinutes < startMinutes) {
         endMinutes += 24 * 60;
       }
+
       const diffHours = (endMinutes - startMinutes) / 60;
       return Math.round(diffHours * 100) / 100;
     }
@@ -1263,15 +1908,12 @@
       syncReferenceDateInput();
       updatePermissionsUI();
       renderTable();
-      if (window.cloudSyncLoad) {
-        window.cloudSyncLoad();
-      }
     }
 
     function updateBadges() {
       Object.keys(STORE_NAMES).forEach(key => {
         const count = appData[key].staff.length;
-        document.getElementById(`badge-${key}`).textContent = `${count} pers.`;
+        document.getElementById(`badge-${key}`).textContent = `${count} ${count === 1 ? 'pers.' : 'pers.'}`;
       });
     }
 
@@ -1320,6 +1962,8 @@
       if (hh && !mm) mm = '00';
       if (!hh && !mm) {
         person.shifts[dayKey][type] = '';
+      } else if (hh && mm) {
+        person.shifts[dayKey][type] = `${hh}:${mm}`;
       } else {
         person.shifts[dayKey][type] = `${hh}:${mm}`;
       }
@@ -1369,19 +2013,6 @@
       appData[currentStore].staff = appData[currentStore].staff.filter(p => p.id !== personId);
       saveData();
       renderTable();
-    }
-
-    function resetDemoData() {
-      if (!canEditCurrentStore()) {
-        alert('Desbloquea la tienda con su código para restaurar datos.');
-        return;
-      }
-      if (confirm('¿Deseas restaurar los datos de ejemplo en las 3 tiendas?')) {
-        appData = getInitialData();
-        saveData(true);
-        syncReferenceDateInput();
-        renderTable();
-      }
     }
 
     function escapeCSVField(value) {
@@ -1439,9 +2070,8 @@
         `${grandTotalHours} h`
       ]);
 
-      const csvContent = rows.map(row => row.map(escapeCSVField).join(';')).join('
-');
-      const bom = '﻿';
+      const csvContent = rows.map(row => row.map(escapeCSVField).join(';')).join('\r\n');
+      const bom = '\uFEFF';
       const blob = new Blob([bom + csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
 
@@ -1574,6 +2204,25 @@
       `;
     }
 
+    // Exponer funciones requeridas por los atributos HTML inline
+    Object.assign(window, {
+      handleLogin,
+      handleLogout,
+      selectStore,
+      unlockCurrentStore,
+      lockCurrentStore,
+      applyWeekFromReference,
+      setTodayWeek,
+      updateDate,
+      handleTimePartChange,
+      clearDayShift,
+      addPerson,
+      deletePerson,
+      exportCurrentStoreToExcel,
+      printCurrentStorePDF
+    });
+
+    // Restaurar sesión si existe en sessionStorage y cargar desde Firestore
     const savedSession = sessionStorage.getItem(SESSION_KEY);
     if (savedSession && CREDENTIALS[savedSession]) {
       currentUser = savedSession;
@@ -1586,66 +2235,7 @@
         collique: currentUser === 'ADMIN'
       };
       showAppShell();
-    }
-  </script>
-
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore, collection, doc, getDocs, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-    const badge = document.getElementById('cloudStatusBadge');
-    try {
-      const firebaseConfig = {
-        apiKey: "AIzaSyBvcVws1WdbPNF1HXe4Z4LIk8cNhiz-55M",
-        authDomain: "mvstar-cb1e7.firebaseapp.com",
-        projectId: "mvstar-cb1e7",
-        storageBucket: "mvstar-cb1e7.firebasestorage.app",
-        messagingSenderId: "799612333563",
-        appId: "1:799612333563:web:41619185cb0e69fb082f5e",
-        measurementId: "G-MMBYP47QN6"
-      };
-      const fbApp = initializeApp(firebaseConfig);
-      const db = getFirestore(fbApp);
-
-      window.cloudSyncLoad = async function() {
-        try {
-          badge.textContent = 'Nube: Cargando...';
-          const snap = await getDocs(collection(db, "horarios_tiendas"));
-          if (!snap.empty) {
-            snap.forEach(d => { if (appData[d.id]) appData[d.id] = d.data(); });
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-            updateBadges();
-            syncReferenceDateInput();
-            renderTable();
-          } else {
-            await window.cloudSyncSave(null);
-          }
-          badge.textContent = 'Nube: Sincronizado ✓';
-        } catch (err) {
-          console.error(err);
-          badge.textContent = 'Nube: Revisar reglas Firebase';
-        }
-      };
-
-      window.cloudSyncSave = async function(singleStoreKey) {
-        try {
-          badge.textContent = 'Nube: Guardando...';
-          const keys = singleStoreKey ? [singleStoreKey] : Object.keys(STORE_NAMES);
-          for (const k of keys) {
-            await setDoc(doc(db, "horarios_tiendas", k), appData[k]);
-          }
-          badge.textContent = 'Nube: Sincronizado ✓';
-        } catch (err) {
-          console.error(err);
-          badge.textContent = 'Nube: Error al guardar';
-        }
-      };
-
-      if (currentUser) {
-        window.cloudSyncLoad();
-      }
-    } catch (e) {
-      badge.textContent = 'Nube: Sin conexión';
+      loadFromCloud();
     }
   </script>
 </body>
